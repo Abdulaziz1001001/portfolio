@@ -1,139 +1,177 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 
-declare global {
-  interface Window {
-    particlesJS?: (tagId: string, params: Record<string, unknown>) => void;
-    pJSDom?: Array<{ pJS: { fn: { vendors: { destroypJS: () => void } } } }>;
-  }
-}
+type Particle = {
+  x: number; y: number; vx: number; vy: number;
+  radius: number; opacity: number; phase: number;
+};
 
+/**
+ * The original portfolio's signature amber particle constellation:
+ * drifting dots, nearby links, a warm luminous field and mouse-linked lines.
+ * Drawn locally rather than loading the previous CDN script.
+ */
 export default function ParticlesBackground() {
-  const initParticles = useCallback(() => {
-    // Clean up old canvas instances if any
-    const oldCanvas = document.querySelector('#particles-js canvas');
-    if (oldCanvas) oldCanvas.remove();
-
-    if (window.pJSDom && window.pJSDom.length > 0) {
-      window.pJSDom.forEach((p) => {
-        if (p?.pJS?.fn?.vendors?.destroypJS) {
-          p.pJS.fn.vendors.destroypJS();
-        }
-      });
-      window.pJSDom = [];
-    }
-
-    if (!window.particlesJS) return;
-
-    // Harmonized with site palette: Dark Monochromatic + Amber / Gold
-    const colors = {
-      particles: '#F59E0B',
-      lines: '#D97706',
-      accent: '#FBBF24',
-    };
-
-    window.particlesJS('particles-js', {
-      particles: {
-        number: {
-          value: 65,
-          density: { enable: true, value_area: 900 },
-        },
-        color: { value: colors.particles },
-        shape: {
-          type: 'circle',
-          stroke: { width: 0.5, color: colors.accent },
-        },
-        opacity: {
-          value: 0.45,
-          random: true,
-          anim: { enable: true, speed: 0.8, opacity_min: 0.1 },
-        },
-        size: {
-          value: 2.5,
-          random: true,
-          anim: { enable: true, speed: 1.2, size_min: 0.5 },
-        },
-        line_linked: {
-          enable: true,
-          distance: 140,
-          color: colors.lines,
-          opacity: 0.2,
-          width: 1,
-        },
-        move: {
-          enable: true,
-          speed: 1.2,
-          direction: 'none',
-          random: true,
-          straight: false,
-          out_mode: 'out',
-          bounce: false,
-        },
-      },
-      interactivity: {
-        detect_on: 'window',
-        events: {
-          onhover: { enable: true, mode: 'grab' },
-          onclick: { enable: true, mode: 'push' },
-          resize: true,
-        },
-        modes: {
-          grab: {
-            distance: 180,
-            line_linked: { opacity: 0.5 },
-          },
-          push: { particles_nb: 3 },
-          repulse: { distance: 140, duration: 0.4 },
-        },
-      },
-      retina_detect: true,
-    });
-  }, []);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d', { alpha: true });
+    if (!canvas || !context) return;
 
-    // Check if particles.js script is already loaded
-    const existingScript = document.getElementById('particles-js-script');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = { x: 0, y: 0, active: false };
+    let width = 0, height = 0, particles: Particle[] = [];
+    let raf = 0, lastRender = 0, previousTime = 0;
+    let smallScreen = false;
+    let seed = 178521;
+    const random = () => {
+      // Deterministic initial composition: changes through motion, not reload flicker.
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
 
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.id = 'particles-js-script';
-      script.src = 'https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js';
-      script.async = true;
-
-      script.onload = () => {
-        initParticles();
+    function makeParticle(x = random() * width, y = random() * height): Particle {
+      const angle = random() * Math.PI * 2;
+      const speed = 8 + random() * 19;
+      return {
+        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        radius: .65 + random() * 1.85, opacity: .21 + random() * .32,
+        phase: random() * Math.PI * 2,
       };
-
-      document.body.appendChild(script);
-    } else {
-      initParticles();
     }
 
-    const handleResize = () => {
-      initParticles();
-    };
+    function draw(time: number, delta: number) {
+      if (!context) return;
+      context.clearRect(0, 0, width, height);
+      const linkDistance = smallScreen ? 105 : 140;
+      const linkSquared = linkDistance * linkDistance;
+      for (const p of particles) {
+        p.x += p.vx * delta;
+        p.y += p.vy * delta;
+        if (p.x < -15) p.x = width + 15;
+        if (p.x > width + 15) p.x = -15;
+        if (p.y < -15) p.y = height + 15;
+        if (p.y > height + 15) p.y = -15;
+      }
+      // Amber connections match the original particles.js line-linked motif.
+      context.lineWidth = .8;
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i], b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const squared = dx * dx + dy * dy;
+          if (squared > linkSquared) continue;
+          const alpha = (1 - Math.sqrt(squared) / linkDistance) * .34;
+          context.strokeStyle = `rgba(217, 119, 6, ${alpha})`;
+          context.beginPath(); context.moveTo(a.x, a.y); context.lineTo(b.x, b.y); context.stroke();
+        }
+      }
+      for (const p of particles) {
+        const pulse = Math.sin(time * .00135 + p.phase) * .1;
+        const radius = Math.max(.45, p.radius + Math.sin(time * .001 + p.phase) * .25);
+        context.fillStyle = `rgba(245, 158, 11, ${Math.max(.1, p.opacity + pulse)})`;
+        context.beginPath(); context.arc(p.x, p.y, radius, 0, Math.PI * 2); context.fill();
+        if (p.radius > 1.65) {
+          context.strokeStyle = `rgba(251, 191, 36, ${Math.max(.14, p.opacity * .58)})`;
+          context.lineWidth = .5;
+          context.stroke();
+          context.lineWidth = .8;
+        }
+        if (pointer.active && !smallScreen && !reducedMotion.matches) {
+          const distance = Math.hypot(pointer.x - p.x, pointer.y - p.y);
+          if (distance < 180) {
+            context.strokeStyle = `rgba(251, 191, 36, ${(1 - distance / 180) * .48})`;
+            context.beginPath(); context.moveTo(pointer.x, pointer.y); context.lineTo(p.x, p.y); context.stroke();
+          }
+        }
+      }
+    }
 
-    window.addEventListener('resize', handleResize);
+    function animate(time: number) {
+      if (document.hidden || reducedMotion.matches) { raf = 0; return; }
+      const interval = smallScreen ? 1000 / 24 : 1000 / 30;
+      if (time - lastRender >= interval) {
+        const delta = previousTime ? Math.min((time - previousTime) / 1000, .085) : 0;
+        draw(time, delta);
+        lastRender = time;
+        previousTime = time;
+      }
+      raf = window.requestAnimationFrame(animate);
+    }
+
+    function start() {
+      if (raf || reducedMotion.matches || document.hidden) return;
+      lastRender = 0; previousTime = 0;
+      raf = window.requestAnimationFrame(animate);
+    }
+    function stop() {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    function resize() {
+      if (!canvas || !context) return;
+      width = window.innerWidth; height = window.innerHeight;
+      smallScreen = width < 700;
+      const density = Math.max(.9, Math.min(window.devicePixelRatio || 1, 1.75));
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      context.setTransform(density, 0, 0, density, 0, 0);
+      seed = 178521;
+      const count = smallScreen
+        ? Math.max(24, Math.min(42, Math.round(width * height / 10000)))
+        : Math.max(48, Math.min(100, Math.round(width * height / 14500)));
+      particles = Array.from({ length: count }, () => makeParticle());
+      draw(0, 0);
+    }
+
+    function onPointerMove(event: PointerEvent) {
+      if (event.pointerType !== 'mouse') return;
+      pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true;
+    }
+    function onPointerLeave() { pointer.active = false; }
+    function onClick(event: MouseEvent) {
+      // Restore the playful original click response on empty background only.
+      if (reducedMotion.matches || smallScreen || (event.target instanceof Element && event.target.closest('a,button,input,select,textarea,form,label'))) return;
+      for (let i = 0; i < 3; i++) {
+        particles.push(makeParticle(event.clientX + (random() - .5) * 24, event.clientY + (random() - .5) * 24));
+      }
+      const max = 110;
+      if (particles.length > max) particles.splice(0, particles.length - max);
+    }
+    function onPreference() {
+      if (reducedMotion.matches) { stop(); draw(0, 0); }
+      else start();
+    }
+    function onVisibility() {
+      if (document.hidden) { stop(); pointer.active = false; }
+      else start();
+    }
+
+    resize();
+    start();
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('click', onClick, { passive: true });
+    window.addEventListener('blur', onPointerLeave);
+    document.addEventListener('visibilitychange', onVisibility);
+    reducedMotion.addEventListener('change', onPreference);
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      if (window.pJSDom && window.pJSDom.length > 0) {
-        window.pJSDom.forEach((p) => {
-          if (p?.pJS?.fn?.vendors?.destroypJS) {
-            p.pJS.fn.vendors.destroypJS();
-          }
-        });
-        window.pJSDom = [];
-      }
+      stop();
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('click', onClick);
+      window.removeEventListener('blur', onPointerLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+      reducedMotion.removeEventListener('change', onPreference);
     };
-  }, [initParticles]);
+  }, []);
 
-  return (
-    <div
-      id="particles-js"
-      aria-hidden="true"
-      className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-70"
-    />
-  );
+  return <div className="particles-background" aria-hidden="true">
+    <canvas ref={canvasRef} className="particle-canvas" />
+    <div className="particle-grain" />
+  </div>;
 }
