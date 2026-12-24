@@ -2,7 +2,7 @@ export const serviceOptions = [
   { id: 'erp-hrms', label: 'ERP & HRMS systems' },
   { id: 'web-app', label: 'Web application development' },
   { id: 'database', label: 'Databases & reporting' },
-  { id: 'automation', label: 'Workflow optimization & automation discovery' },
+  { id: 'automation', label: 'AI Agent & Workflow Automation' },
   { id: 'general', label: 'General inquiry' },
 ] as const;
 

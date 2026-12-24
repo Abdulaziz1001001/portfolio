@@ -287,7 +287,18 @@ body:has(.illustration-dialog[open]) { overflow:hidden; }
 }
 
 /* Automation is a separate destination, not an extra project claim. */
-.automation-section .section-heading { grid-template-columns:1fr; }
+.agent-capability-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:24px; }
+.agent-capability-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:25px 26px; }
+.agent-capability-card .small-label { margin:0 0 12px; }
+.agent-capability-card .small-label span { color:var(--accent); font-size:13px; font-weight:700; }
+.agent-capability-card h3 { margin:0 0 10px; font-size:clamp(20px,2.2vw,25px); font-weight:650; line-height:1.28; color:var(--text); }
+.agent-capability-card p:not(.small-label) { margin:0; color:var(--muted); font-size:15px; line-height:1.7; max-width:58ch; }
+.agent-deliverable { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; padding:25px 26px; border:1px solid rgba(202,172,105,.45); background:rgba(202,172,105,.06); border-radius:18px; }
+.agent-deliverable > div { flex:1 1 360px; min-width:0; }
+.agent-deliverable h3 { margin:8px 0; font-size:23px; font-weight:650; color:var(--text); }
+.agent-deliverable p:not(.eyebrow) { margin:0; font-size:15px; color:var(--muted); line-height:1.65; }
+.agent-deliverable .button { flex-shrink:0; max-width:100%; white-space:normal; line-height:1.35; }
+@media(max-width:600px){.agent-capability-grid{grid-template-columns:1fr;gap:12px}.agent-capability-card,.agent-deliverable{padding:20px}.agent-deliverable .button{width:100%}.agent-deliverable .eyebrow{line-height:1.5}}
 .automation-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .automation-card h3 { padding:16px 18px 14px; margin:0; color:var(--text); font-size:20px; font-weight:650; line-height:1.3; }
 .automation-card .illustration-caption { min-height:0; }

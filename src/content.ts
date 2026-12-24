@@ -25,13 +25,20 @@ export const services = [
   { id: 'erp-hrms', index: '01', title: 'ERP & HRMS systems', description: 'Turn business requirements into practical enterprise workflows.', deliverables: ['Requirements & module planning', 'Approvals & access design', 'ERP / HRMS application development'], icon: 'layers' },
   { id: 'web-app', index: '02', title: 'Web application development', description: 'Build usable, responsive applications for ideas or internal processes.', deliverables: ['Responsive interfaces', 'Application features & API integration', 'Technical implementation'], icon: 'code' },
   { id: 'database', index: '03', title: 'Databases & reporting', description: 'Structure operational data for easier maintenance, reporting and decisions.', deliverables: ['Relational database design', 'Data models & SQL', 'Reporting requirements & integration'], icon: 'database' },
-  { id: 'automation', index: '04', title: 'Workflow optimization & automation', description: 'Map repetitive tasks and identify realistic opportunities for automation.', deliverables: ['Workflow mapping', 'Automation discovery', 'Feasibility & next steps'], icon: 'workflow' },
+  { id: 'automation', index: '04', title: 'AI Agent & Workflow Automation', description: 'Design tailored AI agent workflows that connect tools, people and business processes.', deliverables: ['Agent roles & workflow design', 'n8n, API & data integration', 'Approval gates & verification'], icon: 'workflow' },
 ] as const;
 
 export const capabilities = [
   { label: 'Business systems', items: ['ERP & HRMS', 'Requirements analysis', 'Workflow design', 'Role-based access', 'Process documentation'] },
   { label: 'Development', items: ['React', 'React Native', 'TypeScript', 'Express.js', 'REST APIs'] },
-  { label: 'Data & delivery', items: ['SQL', 'PostgreSQL', 'Supabase', 'MongoDB Atlas', 'GitHub', 'Vercel', 'Render'] },
+  { label: 'Data & delivery', items: ['SQL', 'PostgreSQL', 'Supabase', 'MongoDB Atlas', 'GitHub', 'Vercel', 'Render', 'n8n'] },
+] as const;
+
+export const agentCapabilities = [
+  { index: '01', title: 'Agent Architecture', description: 'Define each agent’s purpose, role, inputs, decision boundaries and expected output around a business operation or project.' },
+  { index: '02', title: 'Integration', description: 'Connect n8n workflows, APIs and data sources so information and tasks move between the tools a team uses.' },
+  { index: '03', title: 'Orchestration', description: 'Coordinate agents and workflow steps, delegate tasks, manage dependencies and collect results for review.' },
+  { index: '04', title: 'Governance', description: 'Set role-based scope, human approval gates, verification checks and clear activity records before consequential actions.' },
 ] as const;
 
 export type PortfolioVisual = {
@@ -89,17 +96,19 @@ export const automationVisuals: PortfolioVisual[] = [
   {
     id: 'n8n-research',
     title: 'AI Research & Topic Engine',
+    caption: 'An example of scheduling, research, validation and organized output in an independent workflow.',
     src: '/portfolio-visuals/n8n-research.png',
     alt: 'Source-derived n8n research workflow diagram with scheduling, research, validation and delivery nodes.',
-    disclaimer: 'Reconstructed from n8n export · Not a live screenshot',
+    disclaimer: 'Source-reconstructed n8n workflow',
     width: 1680, height: 1050,
   },
   {
     id: 'n8n-social-video',
     title: 'Social Media Content Workflow',
+    caption: 'An example of separating content preparation from human approval and conditional publishing.',
     src: '/portfolio-visuals/n8n-social-video.png',
     alt: 'Source-derived n8n social media workflow diagram showing generation, review, approval and conditional publication.',
-    disclaimer: 'Reconstructed from n8n export · Not a live screenshot',
+    disclaimer: 'Source-reconstructed n8n workflow',
     width: 1680, height: 1050,
   },
   approvedVisuals.workflow,

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import { approvedVisuals, automationVisuals, capabilities, projects, services, type PortfolioVisual } from './content';
+import { agentCapabilities, approvedVisuals, automationVisuals, capabilities, projects, services, type PortfolioVisual } from './content';
 import ParticlesBackground from './components/ui/ParticlesBackground';
 import { buildDraft, isCompleteInquiry, publicContact, serviceOptions, type Inquiry } from './lib/inquiry';
 
 const navigation = [
   ['#projects', 'Projects'],
-  ['#automation', 'Automation'],
+  ['#automation', 'AI & Automation'],
   ['#services', 'Services'],
   ['#experience', 'Experience'],
   ['#contact', 'Contact'],
@@ -159,10 +159,10 @@ export default function App() {
       <section id="home" tabIndex={-1} className="hero page-width">
         <div className="hero-main">
           <div className="hero-copy">
-            <p className="eyebrow hero-eyebrow"><span className="status-dot"/> SOFTWARE ENGINEER · BUSINESS SYSTEMS</p>
+            <p className="eyebrow hero-eyebrow"><span className="status-dot"/> SOFTWARE ENGINEER · AI AGENT ORCHESTRATION</p>
             <p className="hero-name">Hi, I'm Abdulaziz Alikah.</p>
             <h1>Practical software.<br/> <em>Better business.</em></h1>
-            <p className="hero-description">I build practical digital systems that connect business requirements, data and workflows.</p>
+            <p className="hero-description">I build practical digital systems and connect AI agents, data and workflows to the way teams operate.</p>
             <div className="hero-buttons">
               <a href="#projects" className="button button-primary">Explore my work <Icon name="arrow"/></a>
               <a href="#contact" className="button button-secondary" onClick={() => chooseService('general')}>Request a service <Icon name="up-right"/></a>
@@ -173,13 +173,13 @@ export default function App() {
             <div className="hero-visual-center portrait-center">
               <div className="portrait-matte"><img src="/abdulaziz-portrait.webp" alt="Abdulaziz Alikah, wearing a white thobe and red shemagh" width={720} height={863} decoding="async" fetchPriority="high" /></div>
               <p className="portrait-name">ABDULAZIZ ALIKAH</p>
-              <span className="visual-code">SYSTEMS / SOFTWARE / OPERATIONS</span>
+              <span className="visual-code">SYSTEMS / AGENTS / OPERATIONS</span>
             </div>
-            <div className="focus-list"><div><span>01</span><strong>Enterprise systems</strong><Icon name="layers"/></div><div><span>02</span><strong>Application development</strong><Icon name="code"/></div><div><span>03</span><strong>Data & workflows</strong><Icon name="database"/></div></div>
+            <div className="focus-list"><div><span>01</span><strong>Enterprise systems</strong><Icon name="layers"/></div><div><span>02</span><strong>Application development</strong><Icon name="code"/></div><div><span>03</span><strong>AI agents & automation</strong><Icon name="workflow"/></div></div>
             <div className="hero-visual-foot"><span>RIYADH, SAUDI ARABIA</span><span>EN / AR</span></div>
           </aside>
         </div>
-        <div className="hero-credentials"><span><strong>Current role</strong>Software Engineer · Wheels Up Holding</span><span><strong>Education</strong>King Saud University · Diploma, 2026</span><span><strong>Focus</strong>ERP · HRMS · Applications · Databases</span></div>
+        <div className="hero-credentials"><span><strong>Professional role</strong>Software Engineer</span><span><strong>Education</strong>King Saud University · Diploma, 2026</span><span><strong>Focus</strong>Enterprise systems · AI agents · Automation</span></div>
       </section>
 
       <section id="projects" tabIndex={-1} className="section page-width">
@@ -211,7 +211,20 @@ export default function App() {
 
       <section id="automation" tabIndex={-1} className="section section-tint automation-section">
         <div className="page-width">
-          <SectionHeading number="02" eyebrow="WORKFLOW DESIGN" title="Process Automation" description=""/>
+          <SectionHeading number="02" eyebrow="INDEPENDENT PERSONAL PRACTICE" title="Agentic Systems & Automation" description="I design, connect, manage and guide AI agents around the needs of business operations and projects. This is an independent area of practice, separate from my current employment."/>
+          <div className="agent-capability-grid">
+            {agentCapabilities.map(capability => <article className="agent-capability-card" key={capability.index}>
+              <p className="small-label"><span>{capability.index}</span></p>
+              <h3>{capability.title}</h3><p>{capability.description}</p>
+            </article>)}
+          </div>
+          <div className="agent-deliverable">
+            <div><p className="eyebrow">FROM REQUIREMENTS TO A CONTROLLED WORKFLOW</p><h3>A tailored agent workflow</h3><p>Define roles, connect the tools and data, coordinate tasks, and document when a human must review or approve an action.</p></div>
+            <a className="button button-primary" href="#contact" onClick={() => chooseService('automation')}>Discuss an AI agent workflow <Icon name="arrow" size={18}/></a>
+          </div>
+          <div className="illustration-gallery-heading">
+            <h3>Independent workflow examples</h3><p>Diagrams reconstructed from existing n8n workflow exports, alongside an illustrative optimization concept. They show workflow structure, not live production deployment.</p>
+          </div>
           <div className="automation-grid">
             {automationVisuals.map(visual => <article className={`gallery-card automation-card automation-card--${visual.id}`} key={visual.id}>
               <h3>{visual.title}</h3>
@@ -243,7 +256,7 @@ export default function App() {
 
       <section id="capabilities" tabIndex={-1} className="section section-tint">
         <div className="page-width">
-          <SectionHeading number="05" eyebrow="CAPABILITIES" title="Skills & capabilities." description="Tools and disciplines I use in business systems and development. I also explore AI agents and workflow automation."/>
+          <SectionHeading number="05" eyebrow="CAPABILITIES" title="Skills & capabilities." description="Tools and disciplines I use in business systems, development and independent automation work."/>
           <div className="skills-grid">{capabilities.map(group => <article className="skills-card" key={group.label}><h3>{group.label}</h3><div className="tags">{group.items.map(item => <span key={item}>{item}</span>)}</div></article>)}</div>
         </div>
       </section>

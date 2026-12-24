@@ -30,3 +30,12 @@ test('unknown service and whitespace are safely handled', () => {
   assert.equal(isCompleteInquiry({...input,email:''}), true);
   assert.match(new URL(buildDraft({...input,service:'invalid'}).email).searchParams.get('subject'), /General inquiry/i);
 });
+
+test('AI agent service prepares exact drafts with no automatic submission', () => {
+  const request = {...input, service: 'automation', details: 'Define agent roles and approval steps.'};
+  assert.equal(isCompleteInquiry(request), true);
+  assert.equal(serviceOptions.find(s=>s.id==='automation').label, 'AI Agent & Workflow Automation');
+  const draft = buildDraft(request);
+  assert.equal(new URL(draft.email).searchParams.get('subject'), 'Portfolio inquiry: AI Agent & Workflow Automation');
+  assert.match(new URL(draft.whatsapp).searchParams.get('text'), /AI Agent & Workflow Automation/);
+});
