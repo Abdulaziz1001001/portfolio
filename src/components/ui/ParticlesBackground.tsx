@@ -10,7 +10,7 @@ type Particle = {
  * drifting dots, nearby links, a warm luminous field and mouse-linked lines.
  * Drawn locally rather than loading the previous CDN script.
  */
-export default function ParticlesBackground() {
+export default function ParticlesBackground({paused = false}: {paused?: boolean}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -18,7 +18,6 @@ export default function ParticlesBackground() {
     const context = canvas?.getContext('2d', { alpha: true });
     if (!canvas || !context) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = { x: 0, y: 0, active: false };
     let width = 0, height = 0, particles: Particle[] = [];
     let raf = 0, lastRender = 0, previousTime = 0;
@@ -77,7 +76,7 @@ export default function ParticlesBackground() {
           context.stroke();
           context.lineWidth = .8;
         }
-        if (pointer.active && !smallScreen && !reducedMotion.matches) {
+        if (pointer.active && !smallScreen && !paused) {
           const distance = Math.hypot(pointer.x - p.x, pointer.y - p.y);
           if (distance < 180) {
             context.strokeStyle = `rgba(251, 191, 36, ${(1 - distance / 180) * .48})`;
@@ -88,7 +87,7 @@ export default function ParticlesBackground() {
     }
 
     function animate(time: number) {
-      if (document.hidden || reducedMotion.matches) { raf = 0; return; }
+      if (document.hidden || paused) { raf = 0; return; }
       const interval = smallScreen ? 1000 / 24 : 1000 / 30;
       if (time - lastRender >= interval) {
         const delta = previousTime ? Math.min((time - previousTime) / 1000, .085) : 0;
@@ -100,7 +99,7 @@ export default function ParticlesBackground() {
     }
 
     function start() {
-      if (raf || reducedMotion.matches || document.hidden) return;
+      if (raf || paused || document.hidden) return;
       lastRender = 0; previousTime = 0;
       raf = window.requestAnimationFrame(animate);
     }
@@ -132,16 +131,12 @@ export default function ParticlesBackground() {
     function onPointerLeave() { pointer.active = false; }
     function onClick(event: MouseEvent) {
       // Restore the playful original click response on empty background only.
-      if (reducedMotion.matches || smallScreen || (event.target instanceof Element && event.target.closest('a,button,input,select,textarea,form,label'))) return;
+      if (paused || smallScreen || (event.target instanceof Element && event.target.closest('a,button,input,select,textarea,form,label'))) return;
       for (let i = 0; i < 3; i++) {
         particles.push(makeParticle(event.clientX + (random() - .5) * 24, event.clientY + (random() - .5) * 24));
       }
       const max = 110;
       if (particles.length > max) particles.splice(0, particles.length - max);
-    }
-    function onPreference() {
-      if (reducedMotion.matches) { stop(); draw(0, 0); }
-      else start();
     }
     function onVisibility() {
       if (document.hidden) { stop(); pointer.active = false; }
@@ -156,7 +151,6 @@ export default function ParticlesBackground() {
     window.addEventListener('click', onClick, { passive: true });
     window.addEventListener('blur', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
-    reducedMotion.addEventListener('change', onPreference);
 
     return () => {
       stop();
@@ -166,9 +160,8 @@ export default function ParticlesBackground() {
       window.removeEventListener('click', onClick);
       window.removeEventListener('blur', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
-      reducedMotion.removeEventListener('change', onPreference);
     };
-  }, []);
+  }, [paused]);
 
   return <div className="particles-background" aria-hidden="true">
     <canvas ref={canvasRef} className="particle-canvas" />
